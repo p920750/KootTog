@@ -1,12 +1,11 @@
 {
-  "version": 2,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "frontend",
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/", "destination": "/frontend/index.html" },
-    { "source": "/index", "destination": "/frontend/index.html" },
-    { "source": "/simulator", "destination": "/frontend/simulator.html" },
-    { "source": "/audit", "destination": "/frontend/audit.html" },
-    { "source": "/config.js", "destination": "/frontend/config.js" },
-    { "source": "/(.*)", "destination": "/frontend/$1" }
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/simulator", "destination": "/simulator.html" },
+    { "source": "/audit", "destination": "/audit.html" },
+    { "source": "/config.js", "destination": "/config.js" }
   ]
 }
