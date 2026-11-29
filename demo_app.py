@@ -273,19 +273,19 @@ async def serve_demo():
     search_widget_html = ""
     if has_search_v2:
         search_widget_html = f"""
-        <div class="mb-6 p-4 rounded-2xl border border-zinc-800/80 bg-zinc-900/90 shadow-xl shadow-black/40 backdrop-blur-sm">
-          <div class="flex items-center justify-between mb-2.5">
+        <div class="mb-5 sm:mb-6 p-3.5 sm:p-4 rounded-2xl border border-zinc-800/80 bg-zinc-900/90 shadow-xl shadow-black/40 backdrop-blur-sm">
+          <div class="flex items-center justify-between mb-2.5 flex-wrap gap-2">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-bold text-zinc-200 uppercase tracking-wide">⚡ Instant AI Search V2</span>
+              <span class="text-xs sm:text-sm font-bold text-zinc-200 uppercase tracking-wide">⚡ Instant AI Search V2</span>
               <span class="bg-emerald-500/10 text-emerald-400 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full border border-emerald-500/30">Active ({html.escape(search_v2_val)})</span>
             </div>
-            <span class="text-xs text-zinc-500 font-mono">FLAG_SEARCH_V2</span>
+            <span class="text-[11px] text-zinc-500 font-mono">FLAG_SEARCH_V2</span>
           </div>
-          <div class="flex gap-2">
-            <input type="text" id="demoSearchInput" onkeydown="if(event.key==='Enter') simulateSearch()" placeholder="Search catalog with semantic vector matching…" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-violet-500">
-            <button onclick="simulateSearch()" class="bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-5 py-2 font-semibold text-xs rounded-xl shadow-md shadow-violet-600/20 hover:from-violet-500 hover:to-indigo-500 transition-all cursor-pointer">Search</button>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="demoSearchInput" onkeydown="if(event.key==='Enter') simulateSearch()" placeholder="Search catalog with semantic vector matching…" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-violet-500">
+            <button onclick="simulateSearch()" class="w-full sm:w-auto bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-5 py-2 font-semibold text-xs rounded-xl shadow-md shadow-violet-600/20 hover:from-violet-500 hover:to-indigo-500 transition-all cursor-pointer whitespace-nowrap justify-center flex items-center">Search</button>
           </div>
-          <div id="searchToast" class="hidden mt-2.5 p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-medium flex items-center justify-between">
+          <div id="searchToast" class="hidden mt-2.5 p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-medium flex items-center justify-between flex-wrap gap-2">
             <span id="searchResultText">⚡ Found 3 matching products using Instant AI Search.</span>
             <span class="font-mono text-[10px] bg-violet-950/60 px-2 py-0.5 rounded border border-violet-500/30 text-violet-300">0.2ms</span>
           </div>
@@ -317,19 +317,19 @@ async def serve_demo():
 
   <!-- Top Bar -->
   <header class="bg-zinc-900/80 backdrop-blur-md border-b border-zinc-800/80 sticky top-0 z-50">
-    <div class="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between flex-wrap gap-2">
-      <div class="flex items-center gap-3">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3">
         <span class="bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-xs px-2.5 py-1 rounded-lg shadow-sm shadow-violet-500/30 uppercase tracking-wider">KootStore</span>
         <div class="flex items-center gap-2">
           <span class="text-xs text-zinc-300 font-semibold hidden sm:inline">Live Flag Preview</span>
           <span class="text-[11px] font-mono text-zinc-500 hidden md:inline">Demo Consumer App</span>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <a href="http://localhost:8080" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-violet-600/15 text-violet-300 border border-violet-500/30 shadow-sm shadow-violet-500/10 hover:bg-violet-600/25 transition-all">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <a href="/" class="px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-violet-600/15 text-violet-300 border border-violet-500/30 shadow-sm shadow-violet-500/10 hover:bg-violet-600/25 transition-all">
           Open Control Plane ↗
         </a>
-        <button onclick="window.location.reload()" class="px-3.5 py-1.5 text-xs font-medium rounded-xl bg-zinc-800/80 border border-zinc-700/60 text-zinc-300 hover:bg-zinc-700/80 transition-all">
+        <button onclick="window.location.reload()" class="px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-xl bg-zinc-800/80 border border-zinc-700/60 text-zinc-300 hover:bg-zinc-700/80 transition-all">
           ↻ Refresh Flag State
         </button>
       </div>
@@ -337,19 +337,19 @@ async def serve_demo():
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-5xl mx-auto px-6 py-8">
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
 
     <!-- Instructions Banner -->
-    <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl shadow-xl shadow-black/40 p-5 mb-6 backdrop-blur-sm">
+    <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl shadow-xl shadow-black/40 p-4 sm:p-5 mb-5 sm:mb-6 backdrop-blur-sm">
       <div class="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 class="text-xl font-black text-white tracking-tight">Live Feature Flag Adaptation Showcase</h1>
+          <h1 class="text-lg sm:text-xl font-black text-white tracking-tight">Live Feature Flag Adaptation Showcase</h1>
           <p class="text-xs text-zinc-400 font-medium mt-1">
             This app reloads <code class="font-mono bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-800 text-violet-300">.env.koottog</code> dynamically on <strong>every HTTP request</strong>.
-            Toggle flags in <a href="http://localhost:8080" target="_blank" class="text-violet-400 font-semibold underline">KootTog</a>, hit Refresh here, and observe instant UI changes with <strong>zero server restarts</strong>.
+            Toggle flags in <a href="/" class="text-violet-400 font-semibold underline">KootTog</a>, hit Refresh here, and observe instant UI changes with <strong>zero server restarts</strong>.
           </p>
         </div>
-        <div class="text-right">
+        <div class="text-left sm:text-right">
           <span class="text-[10px] font-semibold text-zinc-500 block uppercase tracking-wider">Active Color Palette</span>
           <span class="inline-block text-xs font-mono font-bold px-2.5 py-0.5 border rounded-full {theme['badge']} mt-1">{theme['name']}</span>
         </div>
@@ -359,32 +359,32 @@ async def serve_demo():
     {beta_banner_html}
     {search_widget_html}
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
 
       <!-- Left Column: Dynamic Storefront UI Component (7 cols) -->
       <div class="lg:col-span-7 bg-zinc-900/90 border border-zinc-800/80 rounded-2xl shadow-xl shadow-black/40 overflow-hidden backdrop-blur-sm">
-        <div class="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between">
-          <span class="text-sm font-bold text-zinc-200 uppercase tracking-wider">A/B Storefront Component</span>
-          <span class="text-xs font-mono bg-zinc-800 border border-zinc-700 text-zinc-400 px-2 py-0.5 rounded-full font-medium">Reactive UI</span>
+        <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-zinc-800/80 flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold text-zinc-200 uppercase tracking-wider">A/B Storefront Component</span>
+          <span class="text-[11px] sm:text-xs font-mono bg-zinc-800 border border-zinc-700 text-zinc-400 px-2 py-0.5 rounded-full font-medium">Reactive UI</span>
         </div>
-        <div class="p-6">
+        <div class="p-4 sm:p-6">
 
           <!-- Product Card -->
-          <div class="rounded-xl border border-zinc-800 p-4 bg-zinc-950/60 mb-4">
-            <div class="flex justify-between items-start">
+          <div class="rounded-xl border border-zinc-800 p-3.5 sm:p-4 bg-zinc-950/60 mb-4">
+            <div class="flex justify-between items-start flex-wrap gap-2">
               <div>
                 <span class="text-[10px] font-mono font-semibold uppercase text-violet-400 tracking-wider">Dynamic Flag-Driven Pricing</span>
-                <h2 class="text-lg font-black text-white mt-0.5">KootTog Flag Engine Pro</h2>
+                <h2 class="text-base sm:text-lg font-black text-white mt-0.5">KootTog Flag Engine Pro</h2>
                 <p class="text-xs text-zinc-400 mt-1">Real-time formula calculation: <code class="text-zinc-300 font-mono">Base - Theme Discount + Shipping</code></p>
               </div>
               <div class="text-right">
-                <span class="text-2xl font-mono font-black text-emerald-400">${pricing['final_price']:.2f}</span>
+                <span class="text-xl sm:text-2xl font-mono font-black text-emerald-400">${pricing['final_price']:.2f}</span>
                 {f'<span class="block line-through text-xs text-zinc-500 font-mono">${pricing["base_price"]:.2f}</span>' if pricing["discount_pct"] > 0 else ''}
               </div>
             </div>
 
             <!-- Dynamic Pricing Formula Breakdown -->
-            <div class="mt-3 pt-3 border-t border-zinc-800/80 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="mt-3 pt-3 border-t border-zinc-800/80 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
               <div class="p-2 rounded-lg bg-zinc-900 border border-zinc-800">
                 <span class="text-[10px] text-zinc-500 block uppercase tracking-wider">Base Price</span>
                 <span class="font-mono font-bold text-zinc-200 text-xs">${pricing['base_price']:.2f}</span>
@@ -405,23 +405,23 @@ async def serve_demo():
           </div>
 
           <!-- Themed Call to Action -->
-          <div class="p-4 rounded-xl border {theme['banner']} mb-4">
+          <div class="p-3.5 sm:p-4 rounded-xl border {theme['banner']} mb-4">
             <div class="flex justify-between items-center mb-2.5">
               <span class="text-xs font-semibold uppercase tracking-wide">Themed Checkout Trigger</span>
               <span class="text-[10px] font-mono font-bold bg-zinc-950/60 px-2 py-0.5 rounded border border-zinc-700/60">FLAG_CHECKOUT_THEME</span>
             </div>
             <p class="text-xs mb-3 text-zinc-300 font-medium">Button theme and discount tier dynamically adapt to the active experiment winner.</p>
-            <button onclick="simulateOrder()" class="w-full font-semibold py-2.5 px-4 rounded-xl text-sm uppercase tracking-wider active:scale-[0.98] transition-all cursor-pointer {theme['btn']}">
+            <button onclick="simulateOrder()" class="w-full font-semibold py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm uppercase tracking-wider active:scale-[0.98] transition-all cursor-pointer {theme['btn']}">
               Complete Order (${pricing['final_price']:.2f}) with {theme['name']} Theme →
             </button>
-            <div id="orderToast" class="hidden mt-3 p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center justify-between">
+            <div id="orderToast" class="hidden mt-3 p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center justify-between flex-wrap gap-2">
               <span>🎉 Order Simulated! Total: ${pricing['final_price']:.2f} (Base $50 - {pricing['discount_pct']}% + ${pricing['shipping_fee']:.2f} shipping) in 0.4ms.</span>
               <span class="font-mono text-[10px] bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-500/30">0.4ms</span>
             </div>
           </div>
 
           <div class="text-[11px] text-zinc-500 font-medium">
-            💡 <strong>Interactive Flow:</strong> In KootTog, open the <a href="http://localhost:8080/simulator" target="_blank" class="text-violet-400 underline font-semibold">A/B Simulator</a>, run a simulation on <code class="font-mono text-zinc-300">checkout_theme</code>, click <strong>"Ship Winner"</strong>, then refresh this page to see the new theme applied instantly!
+            💡 <strong>Interactive Flow:</strong> In KootTog, open the <a href="/simulator" class="text-violet-400 underline font-semibold">A/B Simulator</a>, run a simulation on <code class="font-mono text-zinc-300">checkout_theme</code>, click <strong>"Ship Winner"</strong>, then refresh this page to see the new theme applied instantly!
           </div>
 
         </div>
@@ -429,18 +429,18 @@ async def serve_demo():
 
       <!-- Right Column: Loaded Environment Flags Table (5 cols) -->
       <div class="lg:col-span-5 bg-zinc-900/90 border border-zinc-800/80 rounded-2xl shadow-xl shadow-black/40 overflow-hidden backdrop-blur-sm">
-        <div class="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between">
-          <span class="text-sm font-bold text-zinc-200 uppercase tracking-wider">Loaded Environment Flags</span>
-          <span class="text-xs font-mono bg-zinc-800 border border-zinc-700 text-zinc-300 px-2.5 py-0.5 rounded-full font-semibold">{len(flags)} Loaded</span>
+        <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-zinc-800/80 flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold text-zinc-200 uppercase tracking-wider">Loaded Environment Flags</span>
+          <span class="text-[11px] sm:text-xs font-mono bg-zinc-800 border border-zinc-700 text-zinc-300 px-2 sm:px-2.5 py-0.5 rounded-full font-semibold">{len(flags)} Loaded</span>
         </div>
-        <div class="p-4">
-          <div class="overflow-x-auto">
+        <div class="p-3 sm:p-4">
+          <div class="overflow-x-auto -webkit-overflow-scrolling-touch">
             <table class="w-full text-left">
               <thead>
                 <tr class="border-b border-zinc-800 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <th class="pb-2.5 px-3">Flag Variable</th>
-                  <th class="pb-2.5 px-3">Value</th>
-                  <th class="pb-2.5 px-3">State</th>
+                  <th class="pb-2.5 px-2 sm:px-3 whitespace-nowrap">Flag Variable</th>
+                  <th class="pb-2.5 px-2 sm:px-3 whitespace-nowrap">Value</th>
+                  <th class="pb-2.5 px-2 sm:px-3 whitespace-nowrap">State</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-zinc-800/60">
