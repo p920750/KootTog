@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KootTog — Dashboard</title>
+  <script src="/config.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
@@ -190,7 +191,7 @@
       statusEl.classList.remove('hidden');
 
       try {
-        const resp = await fetch('/api/sync', {
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/sync`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ fallback: true })
@@ -215,7 +216,7 @@
 
     async function loadBackendConfig() {
       try {
-        const resp = await fetch('/api/config');
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/config`);
         if (resp.ok) {
           const cfg = await resp.json();
           if (cfg.api_url) document.getElementById('syncApiUrl').value = cfg.api_url;
@@ -258,7 +259,7 @@
       }
 
       try {
-        const resp = await fetch('/api/flags', {
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/flags`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -297,7 +298,7 @@
 
       try {
         // Flag 1: checkout_theme (multivariate)
-        await fetch('/api/flags', {
+        await fetch(`${window.API_BASE_URL || ''}/api/flags`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -315,7 +316,7 @@
         });
 
         // Flag 2: search_v2 (feature flag)
-        await fetch('/api/flags', {
+        await fetch(`${window.API_BASE_URL || ''}/api/flags`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -338,7 +339,7 @@
     async function loadFlags() {
       const container = document.getElementById('flagsContainer');
       try {
-        const resp = await fetch('/api/flags');
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/flags`);
         const data = await resp.json();
         const flags = data.flags || [];
         window._loadedFlags = flags;
@@ -424,12 +425,12 @@
     /* ───────── Toggle Flag Enabled State ───────── */
     async function toggleFlag(name, newEnabled) {
       try {
-        const resp = await fetch('/api/flags');
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/flags`);
         const data = await resp.json();
         const flag = data.flags.find(f => f.name === name);
         if (!flag) return;
 
-        await fetch('/api/flags', {
+        await fetch(`${window.API_BASE_URL || ''}/api/flags`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -450,7 +451,7 @@
     async function deleteFlag(name) {
       if (!confirm(`Delete flag "${name}"?`)) return;
       try {
-        const resp = await fetch(`/api/flags/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/flags/${encodeURIComponent(name)}`, { method: 'DELETE' });
         if (resp.ok) {
           showToast(`✓ Flag "${name}" deleted successfully.`);
           loadFlags();

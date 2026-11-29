@@ -63,6 +63,17 @@ class TestKootTogAPI(unittest.TestCase):
             self.assertIn("KootTog", resp.text)
             self.assertIn("Audit", resp.text)
 
+        # Test config.js route
+        config_resp = self.client.get("/config.js")
+        self.assertEqual(config_resp.status_code, 200)
+        self.assertIn("window.API_BASE_URL", config_resp.text)
+
+    def test_health_check(self):
+        """Test that /health returns healthy status for uptime pingers."""
+        resp = self.client.get("/health")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {"status": "ok", "service": "koottog-backend"})
+
     def test_flag_crud_lifecycle(self):
         """Test create, override, get, and delete flag endpoints."""
         # 1. Initial list should be empty

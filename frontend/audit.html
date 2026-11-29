@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KootTog — Audit & .env</title>
+  <script src="/config.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
@@ -112,7 +113,7 @@
 
     async function loadEnvPreview() {
       try {
-        const resp = await fetch('/api/env-preview');
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/env-preview`);
         const data = await resp.json();
         _envContent = data.content || '';
         document.getElementById('envContent').textContent = _envContent || '# No flags exported yet';
@@ -156,7 +157,7 @@
 
     async function loadAuditLogs() {
       try {
-        const resp = await fetch('/api/audit');
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/audit`);
         const data = await resp.json();
         const logs = data.logs || [];
         document.getElementById('auditCount').textContent = logs.length;
@@ -191,7 +192,7 @@
     async function clearAuditLogs() {
       if (!confirm('Clear all audit log records?')) return;
       try {
-        const resp = await fetch('/api/audit', { method: 'DELETE' });
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/audit`, { method: 'DELETE' });
         const data = await resp.json();
         if (resp.ok) {
           loadAuditLogs();

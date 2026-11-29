@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "/frontend/index.html" },
+    { "source": "/index", "destination": "/frontend/index.html" },
+    { "source": "/simulator", "destination": "/frontend/simulator.html" },
+    { "source": "/audit", "destination": "/frontend/audit.html" },
+    { "source": "/config.js", "destination": "/frontend/config.js" },
+    { "source": "/(.*)", "destination": "/frontend/$1" }
+  ]
+}

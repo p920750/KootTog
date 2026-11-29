@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KootTog — A/B Simulator</title>
+  <script src="/config.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
@@ -254,7 +255,7 @@
     async function loadFlagsForSim() {
       const select = document.getElementById('simFlagSelect');
       try {
-        const resp = await fetch('/api/flags');
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/flags`);
         const data = await resp.json();
         allFlags = data.flags || [];
 
@@ -456,7 +457,7 @@
       const vJson = currentFlag.variants_json || '[]';
 
       try {
-        const resp = await fetch('/api/flags', {
+        const resp = await fetch(`${window.API_BASE_URL || ''}/api/flags`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

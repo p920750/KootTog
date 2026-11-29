@@ -135,11 +135,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS configuration
+# CORS configuration allowing cross-origin requests from frontend (e.g. Vercel)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -200,6 +200,18 @@ async def serve_audit():
 async def serve_audit_html():
     """Serve the Audit Trail & .env Preview page (explicit .html)."""
     return FileResponse(str(FRONTEND_DIR / "audit.html"))
+
+
+@app.get("/config.js", include_in_schema=False)
+async def serve_config_js():
+    """Serve frontend runtime configuration script."""
+    return FileResponse(str(FRONTEND_DIR / "config.js"), media_type="application/javascript")
+
+
+@app.get("/health", summary="Health check endpoint for keep-alive monitoring")
+async def health_check():
+    """Return healthy status for Render and external uptime monitoring."""
+    return {"status": "ok", "service": "koottog-backend"}
 
 
 # ─── API Routes ───────────────────────────────────────────────────────────────
