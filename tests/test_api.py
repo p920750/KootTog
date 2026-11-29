@@ -68,6 +68,11 @@ class TestKootTogAPI(unittest.TestCase):
         self.assertEqual(config_resp.status_code, 200)
         self.assertIn("window.API_BASE_URL", config_resp.text)
 
+        # Test mounted store route
+        store_resp = self.client.get("/store/")
+        self.assertEqual(store_resp.status_code, 200)
+        self.assertIn("Store", store_resp.text)
+
     def test_health_check(self):
         """Test that /health returns healthy status for uptime pingers."""
         resp = self.client.get("/health")

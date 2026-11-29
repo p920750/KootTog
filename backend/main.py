@@ -39,6 +39,7 @@ from backend.database import (
     DEFAULT_DB_PATH,
 )
 from backend.sync import sync_from_flagsmith, export_env_file, DEFAULT_ENV_FILEPATH
+from demo_app import app as store_app
 
 logger = logging.getLogger("koottog.api")
 logging.basicConfig(level=logging.INFO)
@@ -212,6 +213,10 @@ async def serve_config_js():
 async def health_check():
     """Return healthy status for Render and external uptime monitoring."""
     return {"status": "ok", "service": "koottog-backend"}
+
+
+# Mount live consumer demo store
+app.mount("/store", store_app)
 
 
 # ─── API Routes ───────────────────────────────────────────────────────────────
