@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local SQLite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Environments & secrets
+.env
+.env.*
+!.env.example
+.env.koottog
+.venv/
+venv/
+ENV/
+
+# Testing
+.pytest_cache/
+test_*.db

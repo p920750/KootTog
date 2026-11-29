@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KootTog — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans selection:bg-violet-500/30 selection:text-violet-200 antialiased">
+
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="bg-zinc-900/80 backdrop-blur-md border-b border-zinc-800/80 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-xs px-2.5 py-1 rounded-lg shadow-sm shadow-violet-500/30 uppercase tracking-wider">KootTog</span>
+        <div class="flex items-center gap-2">
+          <span class="text-zinc-300 text-sm font-semibold hidden sm:inline">Local Feature Flag & Experiment Engine</span>
+          <span class="bg-zinc-800/80 border border-zinc-700/60 text-zinc-400 text-[11px] px-2 py-0.5 rounded-full font-mono hidden md:inline">v1.0</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <a href="/" class="bg-violet-600/15 text-violet-300 border border-violet-500/30 px-3.5 py-1.5 rounded-lg text-sm font-semibold shadow-sm shadow-violet-500/10">Dashboard</a>
+        <a href="/simulator" class="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 border border-transparent px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">A/B Simulator</a>
+        <a href="/audit" class="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 border border-transparent px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Audit & .env</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-6 py-8">
+
+    <!-- Page Header -->
+    <div class="flex items-start justify-between flex-wrap gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Feature Flag Dashboard</h1>
+        <p class="text-zinc-400 text-sm mt-1">Sync from Flagsmith, manage local overrides, and hot-reload local services</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="http://localhost:5000" target="_blank" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-300 px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+          <span>View Live Storefront</span>
+          <span class="text-zinc-500">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- SECTION 1 — Flagsmith Remote Sync Bar -->
+    <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl shadow-xl shadow-black/40 p-6 backdrop-blur-sm relative overflow-hidden mt-8">
+      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-violet-500 via-indigo-500 to-violet-500"></div>
+      
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-violet-500"></span>
+          </span>
+          <h2 class="text-sm font-bold text-zinc-200 uppercase tracking-wider">Flagsmith Remote Sync</h2>
+          <span class="bg-violet-500/10 text-violet-400 border border-violet-500/30 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full">Automated & Hash-Mapped</span>
+        </div>
+        <span class="text-xs text-zinc-500 font-medium">Auto-polls Flagsmith REST API & exports .env.koottog</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wide">Flagsmith API Endpoint</label>
+            <span class="text-[10px] font-mono text-zinc-500">🔒 System Locked</span>
+          </div>
+          <div class="relative">
+            <input id="syncApiUrl" type="text" value="https://edge.api.flagsmith.com/api/v1" readonly disabled
+              class="w-full bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-4 py-2.5 text-sm font-mono text-zinc-300 cursor-not-allowed select-none opacity-90">
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wide">Environment API Key</label>
+            <span class="text-[10px] font-mono text-zinc-500">🔒 Masked & Injected</span>
+          </div>
+          <div class="relative">
+            <input id="syncApiKey" type="text" value="ser.••••••••••••demo" readonly disabled
+              class="w-full bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-4 py-2.5 text-sm font-mono text-zinc-400 cursor-not-allowed select-none opacity-90">
+          </div>
+        </div>
+        <button id="syncBtn" onclick="syncFromFlagsmith()"
+          class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold px-6 py-2.5 rounded-xl shadow-lg shadow-violet-600/25 active:scale-[0.98] transition-all text-sm whitespace-nowrap flex items-center justify-center gap-2">
+          <span>⚡ Sync Flags</span>
+        </button>
+      </div>
+      <div id="syncStatus" class="hidden mt-4 p-3.5 rounded-xl text-sm font-medium"></div>
+    </div>
+
+    <!-- SECTION 2 — Create / Override Local Flag Form -->
+    <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl shadow-xl shadow-black/40 overflow-hidden backdrop-blur-sm mt-8">
+      <div class="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-zinc-200 uppercase tracking-wider">Create or Override Flag</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-zinc-500 font-medium hidden sm:inline">Quick Presets:</span>
+          <button type="button" onclick="applyPreset('amber')" class="bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer">🎨 Amber Theme</button>
+          <button type="button" onclick="applyPreset('purple')" class="bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer">💜 Purple Theme</button>
+          <button type="button" onclick="applyPreset('search')" class="bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/30 text-violet-300 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer">⚡ AI Search</button>
+        </div>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wide">Flag Name *</label>
+            <input id="flagName" type="text" placeholder="e.g. checkout_theme, search_v2"
+              class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all">
+            <p class="text-[11px] text-zinc-500 mt-1">Key identifier. Overriding existing keys updates them; new keys are appended to .env.koottog.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wide">Value (String / Payload)</label>
+            <input id="flagValue" type="text" placeholder="e.g. amber, purple, instant_search"
+              class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all">
+            <p class="text-[11px] text-zinc-500 mt-1">Theme options for Storefront (:5000): <code class="text-zinc-400 font-mono">blue</code>, <code class="text-zinc-400 font-mono">emerald</code>, <code class="text-zinc-400 font-mono">purple</code>, <code class="text-zinc-400 font-mono">amber</code>, <code class="text-zinc-400 font-mono">rose</code>.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wide">Multivariate Variants (Comma-separated)</label>
+            <input id="flagVariants" type="text" placeholder="e.g. blue, emerald, purple, amber"
+              class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all">
+            <p class="text-[11px] text-zinc-500 mt-1">Optional variant list used by the A/B Simulator to test cohort conversion.</p>
+          </div>
+          <div class="flex items-center h-full pt-2 sm:pt-6">
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+              <input id="flagEnabled" type="checkbox" class="w-5 h-5 accent-emerald-500 rounded bg-zinc-950 border-zinc-700">
+              <span class="text-sm font-semibold text-zinc-200">Enable Flag Immediately</span>
+            </label>
+          </div>
+        </div>
+        <div class="mt-6 flex items-center gap-3 pt-4 border-t border-zinc-800/80">
+          <button onclick="saveFlag()"
+            class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all text-sm cursor-pointer">
+            Save Flag State
+          </button>
+          <span id="saveStatus" class="text-sm font-medium hidden"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 — Stored Flags Management Table -->
+    <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl shadow-xl shadow-black/40 overflow-hidden backdrop-blur-sm mt-8">
+      <div class="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-sm font-bold text-zinc-200 uppercase tracking-wider">Active Feature Flags</h2>
+          <span id="flagCount" class="bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-mono font-bold px-2.5 py-0.5 rounded-full">0</span>
+        </div>
+        <button onclick="loadFlags()" class="text-xs text-zinc-400 hover:text-zinc-200 font-medium transition-colors">
+          ↻ Refresh
+        </button>
+      </div>
+      <div class="p-6">
+        <div id="flagsContainer">
+          <p class="text-center text-zinc-500 py-8">Loading feature flags…</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /* ───────── Sync from Flagsmith ───────── */
+    async function syncFromFlagsmith() {
+      const btn = document.getElementById('syncBtn');
+      const statusEl = document.getElementById('syncStatus');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-75');
+      statusEl.className = 'mt-4 p-3.5 bg-violet-500/10 border border-violet-500/30 text-violet-300 rounded-xl text-sm font-medium flex items-center gap-2';
+      statusEl.innerHTML = '<span class="animate-spin text-base">⏳</span> Synchronizing with Flagsmith & compiling .env.koottog…';
+      statusEl.classList.remove('hidden');
+
+      try {
+        const resp = await fetch('/api/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fallback: true })
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+          statusEl.className = 'mt-4 p-3.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-xl text-sm font-medium flex items-center gap-2';
+          statusEl.innerHTML = `<span>✓</span> <span>${escapeHtml(data.message || `Successfully synchronized ${data.count} flag(s).`)}</span>`;
+          loadFlags();
+        } else {
+          statusEl.className = 'mt-4 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl text-sm font-medium';
+          statusEl.textContent = data.detail || 'Sync failed. Verify Flagsmith service availability.';
+        }
+      } catch (err) {
+        statusEl.className = 'mt-4 p-3.5 bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl text-sm font-medium';
+        statusEl.textContent = 'Connection error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-75');
+      }
+    }
+
+    async function loadBackendConfig() {
+      try {
+        const resp = await fetch('/api/config');
+        if (resp.ok) {
+          const cfg = await resp.json();
+          if (cfg.api_url) document.getElementById('syncApiUrl').value = cfg.api_url;
+          if (cfg.api_key_masked) document.getElementById('syncApiKey').value = cfg.api_key_masked;
+        }
+      } catch (e) {
+        // Fallback to static defaults
+      }
+    }
+
+    /* ───────── Save (Create / Override) Flag ───────── */
+    async function saveFlag() {
+      const name = document.getElementById('flagName').value.trim();
+      const value = document.getElementById('flagValue').value.trim() || null;
+      const variantsRaw = document.getElementById('flagVariants').value.trim();
+      const enabled = document.getElementById('flagEnabled').checked;
+      const saveStatus = document.getElementById('saveStatus');
+
+      if (!name) {
+        saveStatus.textContent = '⚠ Flag name is required.';
+        saveStatus.className = 'text-sm font-medium text-rose-400';
+        saveStatus.classList.remove('hidden');
+        return;
+      }
+
+      let variants = [];
+      let is_multivariate = false;
+      if (variantsRaw) {
+        const parts = variantsRaw.split(',').map(s => s.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          const pct = Math.floor(100 / parts.length);
+          variants = parts.map((v, i) => ({
+            value: v,
+            percentage_allocation: i === parts.length - 1 ? 100 - pct * (parts.length - 1) : pct
+          }));
+          is_multivariate = true;
+        } else if (parts.length === 1) {
+          variants = [{ value: parts[0], percentage_allocation: 100 }];
+        }
+      }
+
+      try {
+        const resp = await fetch('/api/flags', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name,
+            value: value,
+            enabled: enabled,
+            is_multivariate: is_multivariate,
+            variants_json: JSON.stringify(variants)
+          })
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+          saveStatus.textContent = `✓ Flag "${name}" ${data.action === 'CREATE' ? 'created' : 'updated'}`;
+          saveStatus.className = 'text-sm font-semibold text-emerald-400';
+          document.getElementById('flagName').value = '';
+          document.getElementById('flagValue').value = '';
+          document.getElementById('flagVariants').value = '';
+          document.getElementById('flagEnabled').checked = false;
+          loadFlags();
+        } else {
+          saveStatus.textContent = `✕ ${data.detail || 'Error saving flag.'}`;
+          saveStatus.className = 'text-sm font-medium text-rose-400';
+        }
+      } catch (err) {
+        saveStatus.textContent = '✕ Network error: ' + err.message;
+        saveStatus.className = 'text-sm font-medium text-rose-400';
+      }
+      saveStatus.classList.remove('hidden');
+      setTimeout(() => saveStatus.classList.add('hidden'), 4000);
+    }
+
+    /* ───────── Quick-Start Helper: Load Sample Flags ───────── */
+    async function loadSampleFlags() {
+      const container = document.getElementById('flagsContainer');
+      container.innerHTML = '<p class="text-center text-zinc-500 py-8">Seeding sample flags…</p>';
+
+      try {
+        // Flag 1: checkout_theme (multivariate)
+        await fetch('/api/flags', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'checkout_theme',
+            value: 'blue',
+            enabled: true,
+            is_multivariate: true,
+            variants_json: JSON.stringify([
+              { value: 'blue', percentage_allocation: 25 },
+              { value: 'emerald', percentage_allocation: 25 },
+              { value: 'purple', percentage_allocation: 25 },
+              { value: 'amber', percentage_allocation: 25 }
+            ])
+          })
+        });
+
+        // Flag 2: search_v2 (feature flag)
+        await fetch('/api/flags', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'search_v2',
+            value: 'instant_search',
+            enabled: true,
+            is_multivariate: false,
+            variants_json: '[]'
+          })
+        });
+
+        loadFlags();
+      } catch (err) {
+        showToast('Failed to seed sample flags: ' + err.message, true);
+        loadFlags();
+      }
+    }
+
+    /* ───────── Load & Render Flags ───────── */
+    async function loadFlags() {
+      const container = document.getElementById('flagsContainer');
+      try {
+        const resp = await fetch('/api/flags');
+        const data = await resp.json();
+        const flags = data.flags || [];
+        window._loadedFlags = flags;
+        document.getElementById('flagCount').textContent = flags.length;
+
+        if (flags.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-12 px-4">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-zinc-800/80 border border-zinc-700/60 text-zinc-400 mb-3 text-xl">
+                🏳️
+              </div>
+              <h3 class="text-base font-bold text-zinc-200">No flags stored yet</h3>
+              <p class="text-zinc-500 text-sm mt-1 max-w-sm mx-auto">
+                Sync from Flagsmith, create your first flag above, or load sample flags with one click.
+              </p>
+              <div class="mt-5">
+                <button onclick="loadSampleFlags()"
+                  class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 hover:border-zinc-600 text-zinc-200 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all inline-flex items-center gap-1.5">
+                  <span>⚡ Load Sample Flags</span>
+                </button>
+              </div>
+            </div>`;
+          return;
+        }
+
+        let html = `<div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-zinc-800 text-left text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                <th class="pb-3 pr-4">Flag Key</th>
+                <th class="pb-3 pr-4">Resolved Value</th>
+                <th class="pb-3 pr-4">Variants</th>
+                <th class="pb-3 pr-4">Updated</th>
+                <th class="pb-3 pr-4">Status</th>
+                <th class="pb-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800/60">`;
+
+        for (const f of flags) {
+          let variantTags = '<span class="text-zinc-600">—</span>';
+          if (f.is_multivariate && f.variants_json) {
+            try {
+              const vArr = JSON.parse(f.variants_json);
+              if (Array.isArray(vArr) && vArr.length > 0) {
+                variantTags = vArr.map(v => {
+                  const label = typeof v === 'string' ? v : (v.value || v.variant || JSON.stringify(v));
+                  return `<span class="inline-block bg-violet-500/10 text-violet-300 border border-violet-500/25 text-xs font-mono px-2 py-0.5 rounded-md mr-1 mb-1">${escapeHtml(label)}</span>`;
+                }).join('');
+              }
+            } catch(e) {}
+          }
+
+          const statusPill = f.enabled
+            ? '<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-medium px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Active</span>'
+            : '<span class="bg-zinc-800 text-zinc-400 border border-zinc-700/60 text-xs font-medium px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>Inactive</span>';
+
+          const safeName = encodeURIComponent(f.name);
+          const overrideBtn = `<button onclick="editFlag(decodeURIComponent('${safeName}'))" class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-medium px-2.5 py-1 rounded-lg transition-all cursor-pointer mr-1.5">Override ✎</button>`;
+          const toggleBtn = f.enabled
+            ? `<button onclick="toggleFlag(decodeURIComponent('${safeName}'), false)" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-medium px-2.5 py-1 rounded-lg transition-all cursor-pointer">Disable</button>`
+            : `<button onclick="toggleFlag(decodeURIComponent('${safeName}'), true)" class="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-medium px-2.5 py-1 rounded-lg transition-all cursor-pointer">Enable</button>`;
+
+          const deleteBtn = `<button onclick="deleteFlag(decodeURIComponent('${safeName}'))" class="bg-zinc-800 hover:bg-rose-950/40 hover:text-rose-400 hover:border-rose-500/30 border border-zinc-700 text-zinc-400 text-xs font-semibold px-2 py-1 rounded-lg transition-all ml-1.5 cursor-pointer">✕</button>`;
+
+          html += `<tr class="hover:bg-zinc-800/30 transition-colors">
+            <td class="py-3.5 pr-4 font-mono font-bold text-zinc-200 text-xs">${escapeHtml(f.name)}</td>
+            <td class="py-3.5 pr-4 font-mono text-zinc-400 text-xs">${f.value ? escapeHtml(f.value) : '<span class="text-zinc-600">—</span>'}</td>
+            <td class="py-3.5 pr-4">${variantTags}</td>
+            <td class="py-3.5 pr-4 text-xs font-mono text-zinc-500 whitespace-nowrap">${escapeHtml(f.updated_at || '')}</td>
+            <td class="py-3.5 pr-4">${statusPill}</td>
+            <td class="py-3.5 text-right whitespace-nowrap">${overrideBtn}${toggleBtn}${deleteBtn}</td>
+          </tr>`;
+        }
+
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+      } catch (err) {
+        container.innerHTML = '<p class="text-center text-rose-400 py-4">Error loading flags.</p>';
+      }
+    }
+
+    /* ───────── Toggle Flag Enabled State ───────── */
+    async function toggleFlag(name, newEnabled) {
+      try {
+        const resp = await fetch('/api/flags');
+        const data = await resp.json();
+        const flag = data.flags.find(f => f.name === name);
+        if (!flag) return;
+
+        await fetch('/api/flags', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: flag.name,
+            value: flag.value,
+            enabled: newEnabled,
+            is_multivariate: flag.is_multivariate,
+            variants_json: flag.variants_json || '[]'
+          })
+        });
+        loadFlags();
+      } catch (err) {
+        showToast('Error toggling flag: ' + err.message, true);
+      }
+    }
+
+    /* ───────── Delete Flag ───────── */
+    async function deleteFlag(name) {
+      if (!confirm(`Delete flag "${name}"?`)) return;
+      try {
+        const resp = await fetch(`/api/flags/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        if (resp.ok) {
+          showToast(`✓ Flag "${name}" deleted successfully.`);
+          loadFlags();
+        } else {
+          const data = await resp.json();
+          showToast(data.detail || 'Error deleting flag.', true);
+        }
+      } catch (err) {
+        showToast('Network error: ' + err.message, true);
+      }
+    }
+
+    /* ───────── Edit / Override Flag in Form ───────── */
+    function editFlag(name) {
+      const flags = window._loadedFlags || [];
+      const flag = flags.find(f => f.name === name);
+      if (!flag) return;
+      document.getElementById('flagName').value = flag.name;
+      document.getElementById('flagValue').value = flag.value || '';
+      let varStr = '';
+      if (flag.variants_json) {
+        try {
+          const arr = JSON.parse(flag.variants_json);
+          if (Array.isArray(arr)) {
+            varStr = arr.map(v => typeof v === 'string' ? v : (v.value || v.variant || '')).filter(Boolean).join(', ');
+          }
+        } catch(e) {}
+      }
+      document.getElementById('flagVariants').value = varStr;
+      document.getElementById('flagEnabled').checked = flag.enabled;
+      document.getElementById('flagName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('flagValue').focus();
+      showToast(`Loaded "${flag.name}" into form. Modify value and click Save.`);
+    }
+
+    /* ───────── Quick Presets ───────── */
+    function applyPreset(type) {
+      const nameInput = document.getElementById('flagName');
+      const valInput = document.getElementById('flagValue');
+      const varInput = document.getElementById('flagVariants');
+      const enabledBox = document.getElementById('flagEnabled');
+
+      if (type === 'amber') {
+        nameInput.value = 'checkout_theme';
+        valInput.value = 'amber';
+        varInput.value = 'blue, emerald, purple, amber';
+        enabledBox.checked = true;
+      } else if (type === 'purple') {
+        nameInput.value = 'checkout_theme';
+        valInput.value = 'purple';
+        varInput.value = 'blue, emerald, purple, amber';
+        enabledBox.checked = true;
+      } else if (type === 'search') {
+        nameInput.value = 'search_v2';
+        valInput.value = 'instant_search';
+        varInput.value = '';
+        enabledBox.checked = true;
+      }
+      nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      valInput.focus();
+      showToast(`Preset "${type}" applied. Click "Save Flag State" to apply.`);
+    }
+
+    function showToast(msg, isError = false) {
+      let toast = document.getElementById('globalToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'globalToast';
+        document.body.appendChild(toast);
+      }
+      toast.className = isError
+        ? 'fixed bottom-6 right-6 z-50 max-w-sm px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold backdrop-blur-md border border-rose-500/40 bg-rose-950/90 text-rose-200'
+        : 'fixed bottom-6 right-6 z-50 max-w-sm px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold backdrop-blur-md border border-emerald-500/40 bg-zinc-900/90 text-emerald-300';
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3500);
+    }
+
+    /* ───────── Init ───────── */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadBackendConfig();
+      loadFlags();
+    });
+  </script>
+
+</body>
+</html>

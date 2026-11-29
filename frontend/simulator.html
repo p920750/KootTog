@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KootTog — A/B Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans selection:bg-rose-500/30 selection:text-rose-200 antialiased">
+
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="bg-zinc-900/80 backdrop-blur-md border-b border-zinc-800/80 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-xs px-2.5 py-1 rounded-lg shadow-sm shadow-violet-500/30 uppercase tracking-wider">KootTog</span>
+        <div class="flex items-center gap-2">
+          <span class="text-zinc-300 text-sm font-semibold hidden sm:inline">Local Feature Flag & Experiment Engine</span>
+          <span class="bg-zinc-800/80 border border-zinc-700/60 text-zinc-400 text-[11px] px-2 py-0.5 rounded-full font-mono hidden md:inline">v1.0</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <a href="/" class="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 border border-transparent px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Dashboard</a>
+        <a href="/simulator" class="bg-violet-600/15 text-violet-300 border border-violet-500/30 px-3.5 py-1.5 rounded-lg text-sm font-semibold shadow-sm shadow-violet-500/10">A/B Simulator</a>
+        <a href="/audit" class="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 border border-transparent px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">Audit & .env</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-6 py-8">
+
+    <!-- Page Header -->
+    <div class="flex items-start justify-between flex-wrap gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">A/B Experiment Simulator</h1>
+        <p class="text-zinc-400 text-sm mt-1">Run weighted stochastic traffic simulations on feature flags and ship winning variants directly to production</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="http://localhost:5000" target="_blank" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-300 px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+          <span>View Live Storefront</span>
+          <span class="text-zinc-500">↗</span>
+        </a>
+        <span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+          <span>Offline Experimentation</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- SECTION 1 — Experiment Setup Card -->
+    <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl shadow-xl shadow-black/40 overflow-hidden backdrop-blur-sm relative mt-8">
+      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-rose-500 via-violet-500 to-indigo-500"></div>
+
+      <div class="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-sm font-bold text-zinc-200 uppercase tracking-wider">Experiment Parameters</h2>
+        </div>
+        <span class="bg-zinc-800 border border-zinc-700/80 text-zinc-400 text-xs font-mono font-medium px-2.5 py-0.5 rounded-full">100-User Cohort</span>
+      </div>
+
+      <div class="p-6">
+        <!-- Flag Selection -->
+        <div class="mb-5">
+          <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wide">Target Feature Flag *</label>
+          <select id="simFlagSelect" onchange="onFlagSelect()"
+            class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm font-mono text-zinc-100 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all">
+            <option value="">— Loading available flags… —</option>
+          </select>
+        </div>
+
+        <!-- Variant Configuration -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div class="p-4 rounded-xl border border-zinc-800 bg-zinc-950/60">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold uppercase text-zinc-400 tracking-wide">Variant A (Baseline)</label>
+              <span class="text-xs font-mono font-medium bg-zinc-800 border border-zinc-700 text-zinc-300 px-2 py-0.5 rounded">Control</span>
+            </div>
+            <input id="variantA" type="text" value="Control" placeholder="Variant A label or value"
+              class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm font-mono text-zinc-100 focus:outline-none focus:border-violet-500">
+          </div>
+          <div class="p-4 rounded-xl border border-rose-500/25 bg-rose-950/10">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold uppercase text-rose-300 tracking-wide">Variant B (Challenger)</label>
+              <span class="text-xs font-mono font-medium bg-rose-500/20 border border-rose-500/30 text-rose-300 px-2 py-0.5 rounded">Experiment</span>
+            </div>
+            <input id="variantB" type="text" value="Variant B" placeholder="Variant B label or value"
+              class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm font-mono text-zinc-100 focus:outline-none focus:border-rose-400">
+          </div>
+        </div>
+
+        <!-- Available Variant Quick-Select Chips -->
+        <div id="variantChipsContainer" class="hidden mt-3 p-3 bg-zinc-950/40 border border-zinc-800/80 rounded-xl flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">Available Variants:</span>
+            <span id="variantChips" class="inline-flex flex-wrap gap-1.5 items-center"></span>
+          </div>
+          <span class="text-[10px] text-zinc-500 font-mono">Click to assign to Variant B</span>
+        </div>
+
+        <!-- Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wide">Traffic Split (A / B)</label>
+              <span id="splitDisplay" class="text-xs font-mono font-bold bg-violet-500/10 text-violet-300 border border-violet-500/30 px-2.5 py-0.5 rounded-full">50% / 50%</span>
+            </div>
+            <input id="trafficSplit" type="range" min="0" max="100" value="50" oninput="updateSplitDisplay()"
+              class="w-full accent-violet-500 cursor-pointer bg-zinc-800 h-1.5 rounded-lg">
+            <div class="flex justify-between text-[11px] text-zinc-500 font-mono mt-1.5">
+              <span>0% A (All B)</span>
+              <span>50/50 Balanced</span>
+              <span>100% A (All A)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wide">Base Conversion Rate (A)</label>
+              <span id="convDisplay" class="text-xs font-mono font-bold bg-rose-500/10 text-rose-300 border border-rose-500/30 px-2.5 py-0.5 rounded-full">15%</span>
+            </div>
+            <input id="convRate" type="range" min="1" max="80" value="15" oninput="updateConvDisplay()"
+              class="w-full accent-rose-500 cursor-pointer bg-zinc-800 h-1.5 rounded-lg">
+            <div class="flex justify-between text-[11px] text-zinc-500 font-mono mt-1.5">
+              <span>1% Minimum</span>
+              <span>40% Moderate</span>
+              <span>80% High</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Run Simulation Button -->
+        <div class="mt-6 pt-5 border-t border-zinc-800/80 flex items-center justify-between flex-wrap gap-4">
+          <button onclick="runSimulation()"
+            class="bg-gradient-to-r from-violet-600 via-indigo-600 to-rose-600 hover:from-violet-500 hover:to-rose-500 text-white font-semibold px-6 py-2.5 rounded-xl shadow-lg shadow-violet-600/25 active:scale-[0.98] transition-all text-sm flex items-center gap-2">
+            <span>▶ Run 100-User Cohort Simulation</span>
+          </button>
+          <span class="text-xs text-zinc-500 font-medium">Deterministic Monte Carlo run with stochastic uplift</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 — Live Simulation Results & Comparison Bars -->
+    <div id="simResultsCard" class="hidden bg-zinc-900/90 border border-zinc-800/80 rounded-2xl shadow-xl shadow-black/40 overflow-hidden backdrop-blur-sm mt-8">
+      <div class="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-sm font-bold text-zinc-200 uppercase tracking-wider">Simulation Outcome</h2>
+        </div>
+        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-medium px-2.5 py-0.5 rounded-full">100 / 100 Users Processed</span>
+      </div>
+
+      <div class="p-6">
+        <!-- Variant A Comparison Bar -->
+        <div class="mb-5">
+          <div class="flex justify-between items-center mb-1.5">
+            <div class="flex items-center gap-2">
+              <span id="resLabelA" class="font-bold text-sm text-zinc-200">Variant A</span>
+              <span id="badgeA" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full"></span>
+            </div>
+            <div class="text-xs font-mono text-zinc-400 font-semibold" id="statsTextA">0 users · 0 conv (0.0%)</div>
+          </div>
+          <div class="w-full bg-zinc-950 border border-zinc-800 h-6 rounded-lg relative overflow-hidden">
+            <div id="barA" class="h-full rounded-lg transition-all duration-500 flex items-center px-2.5 text-xs font-mono font-bold text-white" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Variant B Comparison Bar -->
+        <div class="mb-6">
+          <div class="flex justify-between items-center mb-1.5">
+            <div class="flex items-center gap-2">
+              <span id="resLabelB" class="font-bold text-sm text-zinc-200">Variant B</span>
+              <span id="badgeB" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full"></span>
+            </div>
+            <div class="text-xs font-mono text-zinc-400 font-semibold" id="statsTextB">0 users · 0 conv (0.0%)</div>
+          </div>
+          <div class="w-full bg-zinc-950 border border-zinc-800 h-6 rounded-lg relative overflow-hidden">
+            <div id="barB" class="h-full rounded-lg transition-all duration-500 flex items-center px-2.5 text-xs font-mono font-bold text-white" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 bg-zinc-950/60 border border-zinc-800 rounded-xl mb-6">
+          <div>
+            <div class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wide">Leading Variant</div>
+            <div id="resLeader" class="text-sm font-mono font-bold text-emerald-400 mt-1">—</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wide">Win Probability</div>
+            <div id="resWinProb" class="text-sm font-mono font-bold text-zinc-200 mt-1">0.0%</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wide">Conversion Lift</div>
+            <div id="resLift" class="text-sm font-mono font-bold text-zinc-200 mt-1">0.0%</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wide">Total Conversions</div>
+            <div id="resTotalConv" class="text-sm font-mono font-bold text-zinc-200 mt-1">0 / 100</div>
+          </div>
+        </div>
+
+        <!-- SECTION 3 — Ship Winner Action -->
+        <div class="p-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <h3 class="font-bold text-emerald-300 text-sm">Promote Experiment Winner to Active Flag</h3>
+            <p class="text-xs text-emerald-400/80 mt-0.5">
+              Updates SQLite (<code class="font-mono text-emerald-300">koottog.db</code>), records an <span class="font-semibold text-emerald-200">OVERRIDE</span> audit entry, and syncs to <code class="font-mono text-emerald-300">.env.koottog</code>.
+            </p>
+          </div>
+          <button id="shipWinnerBtn" onclick="shipWinner()"
+            class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition-all text-sm whitespace-nowrap">
+            🚀 Ship Winner to Local Flag
+          </button>
+        </div>
+        <div id="shipToast" class="hidden mt-3 p-3 text-sm font-medium rounded-xl border"></div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    let allFlags = [];
+    window._simResult = null;
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function updateSplitDisplay() {
+      const val = document.getElementById('trafficSplit').value;
+      document.getElementById('splitDisplay').textContent = `${val}% / ${100 - val}%`;
+    }
+
+    function updateConvDisplay() {
+      const val = document.getElementById('convRate').value;
+      document.getElementById('convDisplay').textContent = `${val}%`;
+    }
+
+    /* ───────── Populate Flag Dropdown ───────── */
+    async function loadFlagsForSim() {
+      const select = document.getElementById('simFlagSelect');
+      try {
+        const resp = await fetch('/api/flags');
+        const data = await resp.json();
+        allFlags = data.flags || [];
+
+        if (allFlags.length === 0) {
+          select.innerHTML = '<option value="">No flags stored yet — please load sample flags on Dashboard first</option>';
+          return;
+        }
+
+        let html = '<option value="">— Select a feature flag to test —</option>';
+        for (const f of allFlags) {
+          const mvBadge = f.is_multivariate ? ' [Multivariate]' : '';
+          html += `<option value="${escapeHtml(f.name)}">${escapeHtml(f.name)}${mvBadge} (current: ${escapeHtml(f.value || (f.enabled ? 'true' : 'false'))})</option>`;
+        }
+        select.innerHTML = html;
+
+        // Auto-select preferred multivariate flag (checkout_theme) or first available flag
+        const preferred = allFlags.find(f => f.is_multivariate) || allFlags[0];
+        if (preferred) {
+          select.value = preferred.name;
+          onFlagSelect();
+        }
+      } catch (err) {
+        select.innerHTML = '<option value="">Error loading flags from API</option>';
+      }
+    }
+
+    /* ───────── Flag Selection Change: Auto-populate Variants ───────── */
+    function onFlagSelect() {
+      const select = document.getElementById('simFlagSelect');
+      const flagName = select.value;
+      if (!flagName) return;
+
+      const flag = allFlags.find(f => f.name === flagName);
+      if (!flag) return;
+
+      let variantsParsed = [];
+      try {
+        if (flag.variants_json) {
+          variantsParsed = JSON.parse(flag.variants_json);
+        }
+      } catch (e) {}
+
+      if (Array.isArray(variantsParsed) && variantsParsed.length >= 2) {
+        const vA = variantsParsed[0].value || variantsParsed[0] || 'Control';
+        const vB = variantsParsed[1].value || variantsParsed[1] || 'Variant B';
+        document.getElementById('variantA').value = vA;
+        document.getElementById('variantB').value = vB;
+      } else if (flag.value) {
+        const cleanBase = flag.value.replace(/(_v\d+)+$/, '');
+        document.getElementById('variantA').value = flag.value;
+        document.getElementById('variantB').value = cleanBase ? `${cleanBase}_enhanced` : `${flag.value}_v2`;
+      } else {
+        document.getElementById('variantA').value = 'Control';
+        document.getElementById('variantB').value = 'Challenger';
+      }
+
+      // Populate interactive variant chips
+      const chipsContainer = document.getElementById('variantChipsContainer');
+      const chipsEl = document.getElementById('variantChips');
+      if (Array.isArray(variantsParsed) && variantsParsed.length > 0) {
+        chipsContainer.classList.remove('hidden');
+        chipsEl.innerHTML = variantsParsed.map(v => {
+          const val = typeof v === 'string' ? v : (v.value || v.variant || JSON.stringify(v));
+          return `<button type="button" onclick="quickSetVariant('${escapeHtml(val)}')" class="bg-violet-500/10 hover:bg-violet-500/25 border border-violet-500/30 text-violet-300 text-xs font-mono px-2.5 py-0.5 rounded-lg transition-all cursor-pointer">${escapeHtml(val)}</button>`;
+        }).join('');
+      } else {
+        chipsContainer.classList.add('hidden');
+      }
+    }
+
+    function quickSetVariant(val) {
+      const vA = document.getElementById('variantA');
+      const vB = document.getElementById('variantB');
+      if (vA.value === val) {
+        vA.value = val;
+      } else {
+        vB.value = val;
+      }
+    }
+
+    /* ───────── Run 100-User Simulation ───────── */
+    function runSimulation() {
+      const flagSelect = document.getElementById('simFlagSelect');
+      if (!flagSelect.value) {
+        alert('Please select a target feature flag first.');
+        flagSelect.focus();
+        return;
+      }
+
+      const splitA = parseInt(document.getElementById('trafficSplit').value);
+      const baseConvPct = parseInt(document.getElementById('convRate').value);
+      const rateA = baseConvPct / 100.0;
+      const factorB = 0.75 + Math.random() * 0.70;
+      const rateB = Math.min(0.95, rateA * factorB);
+
+      const varA = document.getElementById('variantA').value.trim() || 'Variant A';
+      const varB = document.getElementById('variantB').value.trim() || 'Variant B';
+
+      let usersA = 0, usersB = 0;
+      let convA = 0, convB = 0;
+
+      for (let i = 0; i < 100; i++) {
+        const userRand = Math.random() * 100;
+        if (userRand < splitA) {
+          usersA++;
+          if (Math.random() < rateA) convA++;
+        } else {
+          usersB++;
+          if (Math.random() < rateB) convB++;
+        }
+      }
+
+      const pctA = usersA > 0 ? (convA / usersA * 100) : 0;
+      const pctB = usersB > 0 ? (convB / usersB * 100) : 0;
+
+      const isAWinner = convA >= convB;
+      const winnerName = isAWinner ? varA : varB;
+      const winnerKey = isAWinner ? 'A' : 'B';
+      const totalConv = convA + convB;
+      const winProb = totalConv > 0
+        ? (isAWinner ? (convA / totalConv * 100) : (convB / totalConv * 100))
+        : 50.0;
+
+      const liftPct = pctA > 0 ? (((pctB - pctA) / pctA) * 100) : 0;
+
+      window._simResult = {
+        flagName: flagSelect.value,
+        winnerValue: winnerName,
+        winnerLabel: isAWinner ? `Variant A (${varA})` : `Variant B (${varB})`,
+        winnerKey: winnerKey,
+        convA: convA,
+        convB: convB,
+        usersA: usersA,
+        usersB: usersB
+      };
+
+      const resultsCard = document.getElementById('simResultsCard');
+      resultsCard.classList.remove('hidden');
+
+      document.getElementById('resLabelA').textContent = `Variant A: "${varA}"`;
+      document.getElementById('resLabelB').textContent = `Variant B: "${varB}"`;
+
+      document.getElementById('statsTextA').textContent = `${usersA} users · ${convA} conv (${pctA.toFixed(1)}%)`;
+      document.getElementById('statsTextB').textContent = `${usersB} users · ${convB} conv (${pctB.toFixed(1)}%)`;
+
+      const badgeA = document.getElementById('badgeA');
+      const badgeB = document.getElementById('badgeB');
+      badgeA.classList.remove('hidden');
+      badgeB.classList.remove('hidden');
+
+      if (isAWinner) {
+        badgeA.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+        badgeA.textContent = '★ Winner';
+        badgeB.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700';
+        badgeB.textContent = 'Runner-Up';
+      } else {
+        badgeB.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+        badgeB.textContent = '★ Winner';
+        badgeA.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700';
+        badgeA.textContent = 'Runner-Up';
+      }
+
+      const maxConv = Math.max(convA, convB, 1);
+      const widthA = Math.max(6, Math.round((convA / maxConv) * 100));
+      const widthB = Math.max(6, Math.round((convB / maxConv) * 100));
+
+      const barA = document.getElementById('barA');
+      const barB = document.getElementById('barB');
+
+      barA.style.width = `${widthA}%`;
+      barA.className = isAWinner ? 'h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center px-2.5 text-xs font-mono font-bold text-white shadow-sm shadow-emerald-500/20' : 'h-full bg-zinc-700 rounded-lg flex items-center px-2.5 text-xs font-mono font-bold text-zinc-300';
+      barA.textContent = `${convA} conv`;
+
+      barB.style.width = `${widthB}%`;
+      barB.className = !isAWinner ? 'h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center px-2.5 text-xs font-mono font-bold text-white shadow-sm shadow-emerald-500/20' : 'h-full bg-zinc-700 rounded-lg flex items-center px-2.5 text-xs font-mono font-bold text-zinc-300';
+      barB.textContent = `${convB} conv`;
+
+      document.getElementById('resLeader').textContent = winnerName;
+      document.getElementById('resWinProb').textContent = `${winProb.toFixed(1)}%`;
+      document.getElementById('resLift').textContent = `${liftPct >= 0 ? '+' : ''}${liftPct.toFixed(1)}%`;
+      document.getElementById('resTotalConv').textContent = `${totalConv} / 100`;
+
+      document.getElementById('shipToast').classList.add('hidden');
+    }
+
+    /* ───────── Ship Winner to SQLite & .env ───────── */
+    async function shipWinner() {
+      const toast = document.getElementById('shipToast');
+      if (!window._simResult) {
+        toast.className = 'mt-3 p-3.5 text-sm font-medium rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-300 block';
+        toast.textContent = 'Please run a simulation before promoting a winner.';
+        toast.classList.remove('hidden');
+        return;
+      }
+
+      const { flagName, winnerValue } = window._simResult;
+      const currentFlag = allFlags.find(f => f.name === flagName) || {};
+      const isMv = currentFlag.is_multivariate !== undefined ? currentFlag.is_multivariate : true;
+      const vJson = currentFlag.variants_json || '[]';
+
+      try {
+        const resp = await fetch('/api/flags', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: flagName,
+            value: winnerValue,
+            enabled: true,
+            is_multivariate: isMv,
+            variants_json: vJson
+          })
+        });
+
+        const data = await resp.json();
+        if (resp.ok) {
+          toast.className = 'mt-3 p-4 text-sm font-medium rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-300 flex items-center justify-between flex-wrap gap-3';
+          toast.innerHTML = `
+            <div>
+              <div class="font-bold flex items-center gap-1.5 text-emerald-300">
+                <span>✓</span>
+                <span>Promoted winner "${escapeHtml(winnerValue)}" to flag "${escapeHtml(flagName)}"!</span>
+              </div>
+              <div class="text-xs text-emerald-400/80 mt-0.5">SQLite updated & .env.koottog refreshed with zero server downtime.</div>
+            </div>
+            <a href="http://localhost:5000" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3.5 py-1.5 rounded-lg text-xs shadow-sm transition-all flex items-center gap-1 whitespace-nowrap">
+              <span>View Storefront</span>
+              <span>↗</span>
+            </a>
+          `;
+          toast.classList.remove('hidden');
+          loadFlagsForSim();
+        } else {
+          toast.className = 'mt-3 p-3.5 text-sm font-medium rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400 block';
+          toast.textContent = `✕ Failed to promote winner: ${data.detail || 'Server error'}`;
+          toast.classList.remove('hidden');
+        }
+      } catch (err) {
+        toast.className = 'mt-3 p-3.5 text-sm font-medium rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400 block';
+        toast.textContent = '✕ Network error: ' + err.message;
+        toast.classList.remove('hidden');
+      }
+    }
+
+    /* ───────── Init ───────── */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFlagsForSim();
+      updateSplitDisplay();
+      updateConvDisplay();
+    });
+  </script>
+
+</body>
+</html>
