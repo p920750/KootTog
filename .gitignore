@@ -21,3 +21,11 @@ ENV/
 # Testing
 .pytest_cache/
 test_*.db
+
+# Large media & demo videos
+demo video/
+/demo video/
+*.mp4
+*.mov
+*.mkv
+*.webm
